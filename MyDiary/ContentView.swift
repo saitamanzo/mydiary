@@ -9,7 +9,9 @@ import SwiftUI
 
 struct ContentView: View {
     var body: some View {
-        TabView {
+        ZStack {
+            AppTheme.gradient.ignoresSafeArea()
+            TabView {
             HomeView()
                 .tabItem {
                     Label("ホーム", systemImage: "house")
@@ -30,10 +32,17 @@ struct ContentView: View {
                 .tabItem {
                     Label("設定", systemImage: "gear")
                 }
-        }
+            }
+            .tint(.white)
     }
+    }
+
 }
 
-#Preview {
-    ContentView()
-}
+    #if DEBUG
+    struct ContentView_Previews: PreviewProvider {
+        static var previews: some View {
+            ContentView()
+        }
+    }
+    #endif

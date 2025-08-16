@@ -1,6 +1,5 @@
 // Firebase Firestore用 日記エントリーモデル
 import Foundation
-//import FirebaseFirestoreSwift
 
 struct DiaryEntry: Identifiable, Codable {
     var id: String?
@@ -15,6 +14,7 @@ struct DiaryEntry: Identifiable, Codable {
     var events: [Event]?
     var feelings: [Feeling]?
     var learnings: [Learning]?
+    var payments: [DiaryPaymentItem]? // 日記に紐づく当日の支払い明細
 }
 
 struct WishItem: Codable, Identifiable, Equatable {
@@ -50,4 +50,12 @@ struct Learning: Codable {
     var notes: String
     var referenceURL: String?
     var reviewDate: Date?
+}
+
+struct DiaryPaymentItem: Codable, Identifiable, Equatable {
+    var id: UUID = UUID()
+    var category: String
+    var amount: Double
+    var description: String?
+    var method: PaymentMethod
 }

@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ユーザーごとのルートドキュメント
+    match /users/{userId} {
+      // 自分自身のユーザードキュメントのみ読み書き可
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      // 日記: /users/{uid}/diaryEntries/{docId}
+      match /diaryEntries/{docId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+
+      // 支払い: /users/{uid}/payments/{docId}
+      match /payments/{docId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+
+      // 必要に応じて他のサブコレクションも同様に保護
+      match /{collectionName}/{docId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+  }
+}

@@ -10,12 +10,14 @@ import FirebaseCore
 
 @main
 struct MyDiaryApp: App {
+    @StateObject private var authVM = AuthViewModel()
     init() {
         FirebaseApp.configure()
     }
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            AuthGateView()
+                .environmentObject(authVM)
         }
     }
 }

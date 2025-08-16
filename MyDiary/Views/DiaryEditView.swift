@@ -6,9 +6,12 @@ struct DiaryEditView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var payments: [Payment] = []
     @State private var paymentSearch: String = ""
+    @State private var localItems: [DiaryPaymentItem] = []
+    @State private var newItem = DiaryPaymentItem(category: "食費", amount: 0, description: nil, method: .cash)
     let categories = ["行ったところ", "欲しいもの", "イベント", "思ったこと", "感想", "学んだこと"]
+    let expensePresets = ["食費", "交通", "日用品", "住居", "光熱", "通信", "医療", "教育", "娯楽", "その他"]
     var body: some View {
-        NavigationView {
+        NavigationStack {
             Form {
                 Section(header: Text("本文")) {
                     TextField("本文", text: $entry.text)
@@ -26,13 +29,54 @@ struct DiaryEditView: View {
                         Text("評価: \(entry.rating ?? 0)")
                     }
                 }
+                Section(header: Text("支払い明細（当日）"), footer: Text("保存するとこの日記に明細が紐づき、日次・月次集計に反映されます。")) {
+            ForEach(localItems) { item in
+                        VStack(alignment: .leading) {
+                            HStack {
+                                Text(item.category)
+                                Spacer()
+                                Text(Formatters.jpyString(item.amount))
+                            }
+                            .font(.subheadline)
+                            if let desc = item.description, !desc.isEmpty {
+                                Text(desc).font(.caption).foregroundColor(.secondary)
+                            }
+                MethodPill(method: item.method)
+                        }
+                    }
+                    .onDelete { idx in
+                        localItems.remove(atOffsets: idx)
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        Picker("カテゴリー", selection: $newItem.category) {
+                            ForEach(expensePresets, id: \.self) { c in
+                                Text(c).tag(c)
+                            }
+                        }
+                        HStack {
+                            TextField("金額", value: $newItem.amount, formatter: NumberFormatter())
+                                .keyboardType(.numberPad)
+                            Picker("支払い方法", selection: $newItem.method) {
+                                ForEach(PaymentMethod.allCases, id: \.self) { m in
+                                    Text(m.displayName).tag(m)
+                                }
+                            }
+                        }
+                        TextField("説明（任意）", text: Binding(get: { newItem.description ?? "" }, set: { newItem.description = $0.isEmpty ? nil : $0 }))
+                        Button("明細を追加") {
+                            guard newItem.amount > 0 else { return }
+                            localItems.append(newItem)
+                            newItem = DiaryPaymentItem(category: "食費", amount: 0, description: nil, method: .cash)
+                        }
+                    }
+                }
                 Section(header: Text("紐付け支払い")) {
                     TextField("支払い検索", text: $paymentSearch)
                     List(filteredPayments, id: \.id) { payment in
                         HStack {
                             VStack(alignment: .leading) {
                                 Text(String(payment.category))
-                                Text(String(format: "%.0f円", payment.amount))
+                                Text(Formatters.jpyString(payment.amount))
                                     .font(.caption)
                             }
                             Spacer()
@@ -56,6 +100,7 @@ struct DiaryEditView: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存") {
+            entry.payments = localItems.isEmpty ? nil : localItems
                         onSave(entry)
                         dismiss()
                     }
@@ -68,8 +113,9 @@ struct DiaryEditView: View {
                 PaymentService().fetchPayments { result in
                     payments = result
                 }
+        localItems = entry.payments ?? []
             }
-        }
+    }
     }
 
     // DiaryEditView内でfilteredPayments, isSelected, togglePaymentを定義
@@ -117,8 +163,8 @@ struct SelectedPaymentsView: View {
     var body: some View {
         VStack(alignment: .leading) {
             Text("選択済み支払い:")
-            ForEach(wishlist, id: \ .id) { item in
-                let priceText = item.price != nil ? String(Int(item.price!)) + "円" : ""
+            ForEach(wishlist, id: \.id) { item in
+                let priceText = item.price != nil ? Formatters.jpyString(Double(item.price!)) : ""
                 Text("・" + item.name + " " + priceText)
             }
         }
@@ -134,7 +180,7 @@ struct PaymentListView: View {
             HStack {
                 VStack(alignment: .leading) {
                     Text(String(payment.category))
-                    Text(String(format: "%.0f円", payment.amount))
+                    Text(Formatters.jpyString(payment.amount))
                         .font(.caption)
                 }
                 Spacer()

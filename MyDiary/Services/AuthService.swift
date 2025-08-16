@@ -38,6 +38,9 @@ class AuthService: ObservableObject {
     }
 
     func signInWithGoogle(presentingVC: UIViewController, completion: @escaping (String?) -> Void) {
+        if GIDSignIn.sharedInstance.configuration == nil, let clientID = FirebaseApp.app()?.options.clientID {
+            GIDSignIn.sharedInstance.configuration = GIDConfiguration(clientID: clientID)
+        }
         GIDSignIn.sharedInstance.signIn(withPresenting: presentingVC) { result, error in
             if let error = error {
                 completion(error.localizedDescription)

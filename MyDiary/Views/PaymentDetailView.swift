@@ -9,7 +9,7 @@ struct PaymentDetailView: View {
                 .font(.title2)
             Text(payment.type == "income" ? "収入" : "支出")
                 .font(.headline)
-            Text("金額: \(payment.amount, specifier: "%.0f") 円")
+            Text("金額: \(Formatters.jpyString(payment.amount))")
             Text(payment.date, style: .date)
                 .font(.caption)
             if let notes = payment.notes {

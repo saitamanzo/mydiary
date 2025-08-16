@@ -11,74 +11,121 @@ struct DiaryDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text(entry.text)
-                    .font(.title2)
-                HStack {
-                    Text(entry.category)
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-                    Spacer()
-                    Text(entry.date, style: .date)
-                        .font(.caption)
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(entry.text)
+                        .font(.title2).bold()
+                    HStack {
+                        Text(entry.category)
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                        Spacer()
+                        Text(entry.date, style: .date)
+                            .font(.caption)
+                    }
                 }
+                .appCard()
 
                 if !entry.photos.isEmpty {
-                    ScrollView(.horizontal) {
-                        HStack {
-                            ForEach(entry.photos, id: \.self) { urlStr in
-                                if let url = URL(string: urlStr) {
-                                    AsyncImage(url: url) { image in
-                                        image.resizable().scaledToFit().frame(height: 120)
-                                    } placeholder: {
-                                        ProgressView()
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("写真")
+                            .font(.headline)
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 12) {
+                                ForEach(entry.photos, id: \.self) { urlStr in
+                                    if let url = URL(string: urlStr) {
+                                        AsyncImage(url: url) { image in
+                                            image.resizable().scaledToFill().frame(width: 180, height: 120).clipped().cornerRadius(10)
+                                        } placeholder: {
+                                            ZStack { ProgressView() }.frame(width: 180, height: 120).background(Color.secondary.opacity(0.08)).cornerRadius(10)
+                                        }
                                     }
                                 }
                             }
                         }
                     }
+                    .appCard()
                 }
 
                 if let location = entry.location {
-                    SimpleMapView(address: location)
-                        .frame(height: 180)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("場所")
+                            .font(.headline)
+                        SimpleMapView(address: location)
+                            .frame(height: 180)
+                    }
+                    .appCard()
                 }
 
                 if let rating = entry.rating {
-                    HStack {
+                    HStack(spacing: 6) {
                         Text("評価:")
                         ForEach(1...5, id: \.self) { i in
                             Image(systemName: i <= rating ? "star.fill" : "star")
                                 .foregroundColor(.yellow)
                         }
                     }
+                    .appCard()
                 }
 
                 if !entry.tags.isEmpty {
-                    HStack {
-                        Text("タグ:")
-                        ForEach(entry.tags, id: \.self) { tag in
-                            Text(tag).padding(4).background(Color.gray.opacity(0.2)).cornerRadius(4)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("タグ")
+                            .font(.headline)
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                ForEach(entry.tags, id: \.self) { tag in
+                                    Chip(text: tag)
+                                }
+                            }
                         }
                     }
+                    .appCard()
                 }
 
                 if let payments = entry.wishlist {
-                    Divider()
-                    Text("関連支払い")
-                        .font(.headline)
-                    ForEach(payments, id: \.name) { item in
-                        Text("\(item.name) - \(item.price ?? 0)円")
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("関連支払い")
+                            .font(.headline)
+                        ForEach(payments, id: \.name) { item in
+                            HStack {
+                                Text(item.name)
+                                Spacer()
+                                Text(Formatters.jpyString(Double(item.price ?? 0)))
+                                    .foregroundColor(.secondary)
+                            }
+                            .padding(.vertical, 6)
+                        }
                     }
+                    .appCard()
                 }
 
-                HStack {
-                    Button("編集") {
-                        showEditSheet = true
+                if let items = entry.payments, !items.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        let total = items.map { $0.amount }.reduce(0, +)
+            Text("当日の支払い合計: \(Formatters.jpyString(total))")
+                            .font(.headline)
+                        ForEach(items) { i in
+                            HStack {
+                                Text(i.category)
+                                Spacer()
+                Text(Formatters.jpyString(i.amount))
+                            }
+                            .font(.subheadline)
+                            if let desc = i.description, !desc.isEmpty {
+                                Text(desc).font(.caption).foregroundColor(.secondary)
+                            }
+                            MethodPill(method: i.method)
+                            Divider()
+                        }
                     }
-                    Button("削除") {
-                        showDeleteAlert = true
-                    }
-                    .foregroundColor(.red)
+                    .appCard()
+                }
+
+                HStack(spacing: 12) {
+                    Button("編集") { showEditSheet = true }
+                        .buttonStyle(SecondaryButtonStyle())
+                    Button("削除") { showDeleteAlert = true }
+                        .buttonStyle(PrimaryButtonStyle())
                 }
             }
             .padding()
@@ -94,8 +141,10 @@ struct DiaryDetailView: View {
         }
         .sheet(isPresented: $showEditSheet) {
             DiaryEditView(entry: entry) { updated in
-                DiaryService().updateEntry(updated) { _ in
-                    entry = updated
+                DiaryService().updateEntry(updated) { success, _ in
+                    if success {
+                        entry = updated
+                    }
                 }
             }
         }
@@ -105,14 +154,12 @@ struct DiaryDetailView: View {
 struct SimpleMapView: View {
     let address: String
     var body: some View {
-        VStack(alignment: .leading) {
-            Text("場所: ")
-                .font(.headline)
+        VStack(alignment: .leading, spacing: 6) {
             Text(address)
                 .font(.subheadline)
                 .foregroundColor(.blue)
         }
-        .padding()
+        .padding(.vertical, 4)
     }
 }
 

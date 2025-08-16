@@ -46,26 +46,13 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D17A2B3D2E4983DC00D3E7B4 /* FirebaseAI in Frameworks */,
-				D17A2B4B2E4983DC00D3E7B4 /* FirebaseFunctions in Frameworks */,
-				D14D2B012E48D44E00A81EEA /* FirebaseDatabase in Frameworks */,
 				D12EDEC72E49E9F7008C1FCC /* GoogleSignIn in Frameworks */,
-				D17A2B412E4983DC00D3E7B4 /* FirebaseAnalyticsIdentitySupport in Frameworks */,
 				D14D2B032E48D44E00A81EEA /* FirebaseFirestore in Frameworks */,
 				D14D2AFF2E48D44E00A81EEA /* FirebaseCore in Frameworks */,
-				D14D2B052E48D5E300A81EEA /* FirebaseAnalytics in Frameworks */,
 				D14D2AFD2E48D44E00A81EEA /* FirebaseAuth in Frameworks */,
-				D17A2B512E4983DC00D3E7B4 /* FirebaseInstallations in Frameworks */,
-				D17A2B4D2E4983DC00D3E7B4 /* FirebaseFunctionsCombine-Community in Frameworks */,
 				D17A2B472E4983DC00D3E7B4 /* FirebaseAuthCombine-Community in Frameworks */,
 				D17A2B3B2E49833100D3E7B4 /* FirebaseStorage in Frameworks */,
-				D17A2B4F2E4983DC00D3E7B4 /* FirebaseInAppMessaging-Beta in Frameworks */,
-				D17A2B492E4983DC00D3E7B4 /* FirebaseCrashlytics in Frameworks */,
-				D12EDEC92E49E9F7008C1FCC /* GoogleSignInSwift in Frameworks */,
-				D17A2B432E4983DC00D3E7B4 /* FirebaseAppCheck in Frameworks */,
-				D17A2B532E4983DC00D3E7B4 /* FirebaseMLModelDownloader in Frameworks */,
 				D17A2B452E4983DC00D3E7B4 /* FirebaseAppDistribution-Beta in Frameworks */,
-				D17A2B3F2E4983DC00D3E7B4 /* FirebaseAnalyticsCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -118,24 +105,11 @@
 			packageProductDependencies = (
 				D14D2AFC2E48D44E00A81EEA /* FirebaseAuth */,
 				D14D2AFE2E48D44E00A81EEA /* FirebaseCore */,
-				D14D2B002E48D44E00A81EEA /* FirebaseDatabase */,
 				D14D2B022E48D44E00A81EEA /* FirebaseFirestore */,
-				D14D2B042E48D5E300A81EEA /* FirebaseAnalytics */,
 				D17A2B3A2E49833100D3E7B4 /* FirebaseStorage */,
-				D17A2B3C2E4983DC00D3E7B4 /* FirebaseAI */,
-				D17A2B3E2E4983DC00D3E7B4 /* FirebaseAnalyticsCore */,
-				D17A2B402E4983DC00D3E7B4 /* FirebaseAnalyticsIdentitySupport */,
-				D17A2B422E4983DC00D3E7B4 /* FirebaseAppCheck */,
 				D17A2B442E4983DC00D3E7B4 /* FirebaseAppDistribution-Beta */,
 				D17A2B462E4983DC00D3E7B4 /* FirebaseAuthCombine-Community */,
-				D17A2B482E4983DC00D3E7B4 /* FirebaseCrashlytics */,
-				D17A2B4A2E4983DC00D3E7B4 /* FirebaseFunctions */,
-				D17A2B4C2E4983DC00D3E7B4 /* FirebaseFunctionsCombine-Community */,
-				D17A2B4E2E4983DC00D3E7B4 /* FirebaseInAppMessaging-Beta */,
-				D17A2B502E4983DC00D3E7B4 /* FirebaseInstallations */,
-				D17A2B522E4983DC00D3E7B4 /* FirebaseMLModelDownloader */,
 				D12EDEC62E49E9F7008C1FCC /* GoogleSignIn */,
-				D12EDEC82E49E9F7008C1FCC /* GoogleSignInSwift */,
 			);
 			productName = MyDiary;
 			productReference = D14D2AED2E48D40600A81EEA /* MyDiary.app */;
@@ -415,6 +389,7 @@
 			requirement = {
 				kind = upToNextMajorVersion;
 				minimumVersion = 9.0.0;
+			
 			};
 		};
 		D14D2AFB2E48D44E00A81EEA /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
@@ -422,7 +397,8 @@
 			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 12.1.0;
+				minimumVersion = 11.10.0;
+			
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
